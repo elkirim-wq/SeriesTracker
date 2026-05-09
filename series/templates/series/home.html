@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Ma Liste — SeriesTracker{% endblock %}
+{% block content %}
+
+<!-- PROFILE HEADER -->
+<div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+  <div style="width:64px;height:64px;border-radius:50%;background:var(--green);color:#000;font-family:'DM Serif Display',serif;font-size:1.8rem;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;border:3px solid rgba(0,176,32,.25)">
+    {{ user.username|slice:":1"|upper }}
+  </div>
+  <div>
+    <h1 class="serif" style="font-size:1.6rem;color:var(--white);letter-spacing:-.03em;line-height:1">{{ user.username }}</h1>
+    <div style="font-size:.75rem;color:var(--muted);margin-top:.25rem">Ma liste de séries</div>
+  </div>
+  <div style="margin-left:auto">
+    <a href="{% url 'serie_list' %}" class="btn btn-ghost btn-sm"><i class="bi bi-plus-lg"></i> Ajouter</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stat-bar">
+  <div class="stat-pill"><span class="val">{{ stats.total }}</span><span class="lbl">Total</span></div>
+  <div class="stat-pill"><span class="val text-green">{{ stats.terminees }}</span><span class="lbl">Terminées</span></div>
+  <div class="stat-pill"><span class="val text-orange">{{ stats.en_cours }}</span><span class="lbl">En cours</span></div>
+  <div class="stat-pill">
+    <span class="val">{% if stats.note_moy %}{{ stats.note_moy|floatformat:1 }}{% else %}—{% endif %}</span>
+    <span class="lbl">Note moy.</span>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<form method="get" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;margin-bottom:1.75rem">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:.75rem;align-items:end">
+    <div>
+      <label class="field-label">Recherche</label>
+      {{ form.q }}
+    </div>
+    <div>
+      <label class="field-label">Statut</label>
+      {{ form.statut }}
+    </div>
+    <div>
+      <label class="field-label">Genre</label>
+      {{ form.genre }}
+    </div>
+    <button type="submit" class="btn btn-green" style="align-self:flex-end"><i class="bi bi-funnel"></i> Filtrer</button>
+  </div>
+</form>
+
+<!-- TABS -->
+<div class="tabs">
+  <a href="?statut=&q=" class="tab {% if not request.GET.statut %}active{% endif %}">Tout</a>
+  <a href="?statut=en_cours" class="tab {% if request.GET.statut == 'en_cours' %}active{% endif %}">En cours</a>
+  <a href="?statut=a_voir" class="tab {% if request.GET.statut == 'a_voir' %}active{% endif %}">À voir</a>
+  <a href="?statut=termine" class="tab {% if request.GET.statut == 'termine' %}active{% endif %}">Terminées</a>
+  <a href="?statut=pause" class="tab {% if request.GET.statut == 'pause' %}active{% endif %}">En pause</a>
+  <a href="?statut=abandonne" class="tab {% if request.GET.statut == 'abandonne' %}active{% endif %}">Abandonnées</a>
+</div>
+
+<!-- GRID -->
+{% if progressions %}
+<div class="poster-grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+  {% for p in progressions %}
+  {% with s=p.serie %}
+  <div style="position:relative">
+    <a href="{% url 'serie_detail' s.pk %}" class="poster">
+      {% if s.image_url %}
+        <img src="{{ s.image_url }}" alt="{{ s.titre }}" loading="lazy">
+      {% else %}
+        <div class="poster-blank"><i class="bi bi-camera-video"></i><span>{{ s.titre }}</span></div>
+      {% endif %}
+      <!-- Status dot -->
+      <span class="poster-badge pb-{{ p.statut }}" title="{{ p.get_statut_display }}">
+        {% if p.statut == 'termine' %}<i class="bi bi-check"></i>
+        {% elif p.statut == 'en_cours' %}<i class="bi bi-play-fill"></i>
+        {% elif p.statut == 'pause' %}<i class="bi bi-pause-fill"></i>
+        {% elif p.statut == 'abandonne' %}<i class="bi bi-x"></i>
+        {% else %}<i class="bi bi-bookmark"></i>{% endif %}
+      </span>
+      <!-- Progress bar inside poster bottom -->
+      {% if p.statut == 'en_cours' %}
+      <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(0,0,0,.5)">
+        <div style="height:100%;background:var(--orange);width:{{ p.pourcentage }}%"></div>
+      </div>
+      {% elif p.statut == 'termine' %}
+      <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(0,0,0,.5)">
+        <div style="height:100%;background:var(--green);width:100%"></div>
+      </div>
+      {% endif %}
+      <div class="poster-overlay">
+        <div class="po-title">{{ s.titre }}</div>
+        {% if p.note %}
+        <div class="po-meta">★ {{ p.note|floatformat:1 }}/10</div>
+        {% endif %}
+      </div>
+    </a>
+    <!-- Quick actions on hover -->
+    <div style="display:flex;gap:.3rem;margin-top:.4rem;justify-content:center">
+      <a href="{% url 'progression_edit' p.pk %}" class="btn btn-ghost btn-sm" style="padding:.2rem .5rem;font-size:.65rem">
+        <i class="bi bi-pencil"></i>
+      </a>
+      <form method="post" action="{% url 'progression_delete' p.pk %}" style="display:inline" onsubmit="return confirm('Retirer {{ s.titre }} ?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm" style="padding:.2rem .5rem;font-size:.65rem;color:#e07070">
+          <i class="bi bi-trash"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endwith %}
+  {% endfor %}
+</div>
+
+{% else %}
+<div style="text-align:center;padding:4rem 2rem;color:var(--muted)">
+  <i class="bi bi-collection-play" style="font-size:3rem;opacity:.2;display:block;margin-bottom:1rem"></i>
+  <div style="font-size:1.1rem;color:var(--text2);margin-bottom:.5rem">Aucune série ici</div>
+  <div style="font-size:.82rem;margin-bottom:1.5rem">Explorez le catalogue et ajoutez vos premières séries</div>
+  <a href="{% url 'serie_list' %}" class="btn btn-green"><i class="bi bi-plus-lg"></i> Parcourir le catalogue</a>
+</div>
+{% endif %}
+
+{% endblock %}

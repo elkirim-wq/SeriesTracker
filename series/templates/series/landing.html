@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SeriesTracker — Suivez et notez vos séries</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700;9..40,900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#14181c;--bg2:#1a2030;--surface:#1f2837;--surface2:#263040;--border:#2a3547;--border2:#354560;--text:#9ab;--text2:#c8d8e8;--white:#e8eef5;--green:#00b020;--green2:#00d428;--orange:#f0a000;--red:#c83030;--blue:#6aacdc;--blue2:#9cc8f0;--muted:#4a6078}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;font-size:.9rem;line-height:1.55;min-height:100vh}
+    a{color:var(--blue);text-decoration:none;transition:color .15s}
+    a:hover{color:var(--blue2)}
+    img{display:block}
+    /* NAV */
+    .nav{position:sticky;top:0;z-index:300;background:rgba(20,24,28,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+    .nav-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:.5rem;padding:.6rem 1.5rem}
+    .nav-brand{font-family:'DM Serif Display',serif;font-size:1.35rem;color:var(--green)!important;letter-spacing:-.03em;white-space:nowrap;margin-right:.5rem}
+    .nav-link{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text)!important;padding:.28rem .6rem;border-radius:4px;transition:color .15s,background .15s}
+    .nav-link:hover{color:var(--white)!important;background:var(--surface2)}
+    .nav-spacer{flex:1}
+    .nav-search{position:relative}
+    .nav-search input{background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--white);font-size:.78rem;padding:.3rem 1rem .3rem 2rem;width:150px;outline:none;transition:width .25s,border-color .2s;font-family:inherit}
+    .nav-search input:focus{width:210px;border-color:var(--green)}
+    .nav-search input::placeholder{color:var(--muted)}
+    .nav-search i{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);font-size:.75rem;color:var(--muted);pointer-events:none}
+    .nav-avatar{width:30px;height:30px;border-radius:50%;background:var(--green);color:#000;font-weight:900;font-size:.75rem;display:flex;align-items:center;justify-content:center;border:2px solid rgba(0,176,32,.3)}
+    .btn{display:inline-flex;align-items:center;gap:.4rem;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.04em;padding:.45rem 1rem;border-radius:5px;border:none;cursor:pointer;text-decoration:none;transition:all .15s;white-space:nowrap;line-height:1.3}
+    .btn-green{background:var(--green);color:#000}
+    .btn-green:hover{background:var(--green2);color:#000;box-shadow:0 4px 16px rgba(0,176,32,.3)}
+    .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+    .btn-ghost:hover{background:var(--border);color:var(--white)}
+    .btn-outline{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.3)}
+    .btn-outline:hover{border-color:var(--white);color:var(--white)}
+    .btn-sm{padding:.3rem .75rem;font-size:.72rem}
+    .btn-lg{padding:.7rem 1.8rem;font-size:.92rem}
+    /* HERO */
+    .hero{
+      position:relative;overflow:hidden;
+      min-height:420px;display:flex;align-items:center;
+      padding:3.5rem 1.5rem 3.5rem;
+      background:linear-gradient(135deg,#0d1117 0%,#14181c 50%,#0a1018 100%);
+    }
+    .hero-bg{
+      position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse 70% 80% at 70% 50%, rgba(0,80,30,.22) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(0,40,100,.18) 0%, transparent 60%);
+      pointer-events:none;
+    }
+    .hero-grain{
+      position:absolute;inset:0;opacity:.04;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size:200px 200px;pointer-events:none;
+    }
+    .hero-content{position:relative;z-index:2;max-width:1180px;margin:0 auto;width:100%}
+    .hero-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem}
+    .hero-title{font-family:'DM Serif Display',serif;font-size:clamp(2.4rem,5vw,3.8rem);color:var(--white);line-height:1.06;letter-spacing:-.04em;margin-bottom:1rem}
+    .hero-title em{color:var(--green);font-style:italic}
+    .hero-sub{font-size:1rem;color:var(--text2);max-width:480px;margin-bottom:2rem;line-height:1.6}
+    .hero-cta{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+    /* SEARCH BAR */
+    .search-wrap{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+    .search-box{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:-1.5rem auto 0;position:relative;z-index:10;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+    .search-box input{flex:1;background:transparent;border:none;color:var(--white);font-size:.95rem;font-family:'DM Sans',sans-serif;padding:.9rem 1.2rem;outline:none}
+    .search-box input::placeholder{color:var(--muted)}
+    .search-box button{background:var(--green);border:none;color:#000;font-weight:800;font-size:.82rem;letter-spacing:.05em;padding:.9rem 1.4rem;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:.4rem}
+    .search-box button:hover{background:var(--green2)}
+    /* WRAP */
+    .wrap{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+    /* STATS STRIP */
+    .stats-strip{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.2rem 0;margin:3rem 0 2.5rem}
+    .stats-inner{display:flex;justify-content:center;gap:0;max-width:600px;margin:0 auto}
+    .stat-item{flex:1;text-align:center;padding:0 1rem}
+    .stat-item+.stat-item{border-left:1px solid var(--border)}
+    .stat-item .val{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--white);line-height:1;display:block}
+    .stat-item .lbl{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.2rem}
+    /* SECTION */
+    .section{margin-bottom:3rem}
+    .sh{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:.55rem;margin-bottom:1.2rem}
+    .sh-title{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+    .sh-more{font-size:.7rem;color:var(--blue)}
+    .sh-more:hover{color:var(--blue2);text-decoration:underline}
+    /* POSTER GRID */
+    .poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+    @media(max-width:700px){.poster-grid{grid-template-columns:repeat(3,1fr);gap:6px}}
+    .poster{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:2/3;background:var(--surface);display:block;text-decoration:none;transition:transform .25s}
+    .poster::after{content:'';position:absolute;inset:0;border-radius:6px;border:2px solid transparent;transition:border-color .2s;pointer-events:none}
+    .poster:hover{transform:translateY(-3px)}
+    .poster:hover::after{border-color:var(--green)}
+    .poster img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+    .poster:hover img{transform:scale(1.06)}
+    .poster-blank{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.75rem;text-align:center;background:linear-gradient(160deg,var(--surface) 0%,var(--surface2) 100%)}
+    .poster-blank i{font-size:2rem;color:var(--border2)}
+    .poster-blank span{font-size:.68rem;font-weight:700;color:var(--muted);line-height:1.3}
+    .poster-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.95));padding:2rem .7rem .6rem;opacity:0;transform:translateY(4px);transition:opacity .22s,transform .22s}
+    .poster:hover .poster-overlay{opacity:1;transform:translateY(0)}
+    .po-title{color:#fff;font-size:.74rem;font-weight:700;line-height:1.2}
+    .po-meta{color:#999;font-size:.63rem;margin-top:.12rem}
+    /* FEATURES */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:2.5rem 0}
+    @media(max-width:700px){.features{grid-template-columns:1fr}}
+    .feature{background:var(--surface);padding:1.8rem 1.5rem}
+    .feature-icon{width:44px;height:44px;border-radius:10px;background:rgba(0,176,32,.12);border:1px solid rgba(0,176,32,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--green);margin-bottom:1rem}
+    .feature h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--white);margin-bottom:.4rem}
+    .feature p{font-size:.8rem;color:var(--muted);line-height:1.6}
+    /* SEARCH RESULTS */
+    .result-item{display:flex;align-items:center;gap:.9rem;padding:.8rem 0;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+    .result-item:last-child{border-bottom:none}
+    .result-thumb{width:42px;height:63px;border-radius:4px;object-fit:cover;flex-shrink:0;background:var(--surface2)}
+    .result-thumb-ph{width:42px;height:63px;border-radius:4px;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+    .result-title{font-weight:700;color:var(--white);font-size:.88rem;transition:color .15s}
+    .result-item:hover .result-title{color:var(--blue2)}
+    .result-meta{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+    /* TAGS */
+    .tag{background:var(--surface2);border:1px solid var(--border2);border-radius:3px;padding:.12rem .5rem;font-size:.68rem;color:var(--text);font-weight:500}
+    /* FOOTER */
+    .footer{border-top:1px solid var(--border);padding:1.5rem 0;text-align:center;font-size:.7rem;color:var(--muted);margin-top:3rem}
+    .footer a{color:var(--muted)}
+    .footer a:hover{color:var(--text)}
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="{% url 'landing' %}"><i class="bi bi-film"></i> SeriesTracker</a>
+    <a href="{% url 'serie_list' %}" class="nav-link">Catalogue</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'home' %}" class="nav-link">Ma Liste</a>
+    {% endif %}
+    <div class="nav-spacer"></div>
+    <form action="{% url 'landing' %}" method="get" class="nav-search">
+      <i class="bi bi-search"></i>
+      <input type="text" name="q" placeholder="Rechercher..." value="{{ q }}" autocomplete="off">
+    </form>
+    {% if user.is_authenticated %}
+    <a href="{% url 'home' %}" class="nav-avatar" title="{{ user.username }}">{{ user.username|slice:":1"|upper }}</a>
+    <a href="{% url 'logout' %}" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--text);font-size:.9rem;" title="Déconnexion"><i class="bi bi-box-arrow-right"></i></a>
+    {% else %}
+    <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Connexion</a>
+    <a href="{% url 'register' %}" class="btn btn-green btn-sm">S'inscrire</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><i class="bi bi-stars"></i> Votre journal de séries</div>
+    <h1 class="hero-title">Suivez, notez,<br><em>découvrez.</em></h1>
+    <p class="hero-sub">SeriesTracker est l'endroit où les passionnés de séries gardent une trace de tout ce qu'ils regardent.</p>
+    <div class="hero-cta">
+      {% if user.is_authenticated %}
+      <a href="{% url 'home' %}" class="btn btn-green btn-lg"><i class="bi bi-collection-play-fill"></i> Ma liste</a>
+      <a href="{% url 'serie_list' %}" class="btn btn-outline btn-lg">Parcourir le catalogue</a>
+      {% else %}
+      <a href="{% url 'register' %}" class="btn btn-green btn-lg"><i class="bi bi-person-plus-fill"></i> Commencer gratuitement</a>
+      <a href="{% url 'login' %}" class="btn btn-outline btn-lg">Se connecter</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH BAR -->
+<div class="search-wrap">
+  <form method="get" action="{% url 'landing' %}">
+    <div class="search-box">
+      <i class="bi bi-search" style="position:absolute;left:1.2rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;pointer-events:none"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une série (Breaking Bad, Narcos, …)" style="padding-left:2.8rem">
+      <button type="submit"><i class="bi bi-search"></i> Chercher</button>
+    </div>
+  </form>
+</div>
+
+<div class="wrap">
+
+  {% if q %}
+  <!-- RÉSULTATS DE RECHERCHE -->
+  <div style="margin-top:2.5rem">
+    <div class="sh">
+      <span class="sh-title">Résultats pour « {{ q }} »</span>
+      {% if resultats %}<span class="sh-more">{{ resultats|length }} résultat{% if resultats|length > 1 %}s{% endif %}</span>{% endif %}
+    </div>
+    {% if resultats %}
+    <div>
+      {% for serie in resultats %}
+      <a href="{% url 'serie_detail' serie.pk %}" class="result-item">
+        {% if serie.image_url %}
+          <img src="{{ serie.image_url }}" alt="{{ serie.titre }}" class="result-thumb">
+        {% else %}
+          <div class="result-thumb-ph"><i class="bi bi-camera-video"></i></div>
+        {% endif %}
+        <div style="flex:1;min-width:0">
+          <div class="result-title">{{ serie.titre }}</div>
+          <div class="result-meta">
+            {% if serie.titre_original and serie.titre_original != serie.titre %}{{ serie.titre_original }} &middot; {% endif %}
+            {{ serie.nb_saisons }} saison{% if serie.nb_saisons > 1 %}s{% endif %} &middot; {{ serie.nb_episodes }} ép.
+            {% if serie.annee %}&middot; {{ serie.annee }}{% endif %}
+          </div>
+          {% if serie.genres.all %}
+          <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem">
+            {% for g in serie.genres.all|slice:":3" %}<span class="tag">{{ g.nom }}</span>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <i class="bi bi-chevron-right" style="color:var(--muted);font-size:.8rem;flex-shrink:0"></i>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--muted)">
+      <i class="bi bi-search" style="font-size:2.5rem;opacity:.3;display:block;margin-bottom:.75rem"></i>
+      Aucune série trouvée pour « {{ q }} »
+    </div>
+    {% endif %}
+  </div>
+
+  {% else %}
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <span class="val">{{ nb_series }}</span>
+        <span class="lbl">Séries</span>
+      </div>
+      <div class="stat-item">
+        <span class="val">{{ nb_genres }}</span>
+        <span class="lbl">Genres</span>
+      </div>
+      <div class="stat-item">
+        <span class="val">100%</span>
+        <span class="lbl">Gratuit</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERIES À LA UNE -->
+  <div class="section">
+    <div class="sh">
+      <span class="sh-title"><i class="bi bi-collection-play-fill" style="color:var(--green)"></i> Séries à la une</span>
+      <a href="{% url 'serie_list' %}" class="sh-more">Voir tout →</a>
+    </div>
+    <div class="poster-grid">
+      {% for serie in series_une %}
+      <a href="{% url 'serie_detail' serie.pk %}" class="poster">
+        {% if serie.image_url %}
+          <img src="{{ serie.image_url }}" alt="{{ serie.titre }}" loading="lazy">
+        {% else %}
+          <div class="poster-blank">
+            <i class="bi bi-camera-video"></i>
+            <span>{{ serie.titre }}</span>
+          </div>
+        {% endif %}
+        <div class="poster-overlay">
+          <div class="po-title">{{ serie.titre }}</div>
+          <div class="po-meta">{{ serie.nb_saisons }}S · {{ serie.nb_episodes }}ép{% if serie.annee %} · {{ serie.annee }}{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:1.5rem">
+      <a href="{% url 'serie_list' %}" class="btn btn-ghost">Voir toutes les séries →</a>
+    </div>
+  </div>
+
+  <!-- POURQUOI -->
+  {% if not user.is_authenticated %}
+  <div class="section">
+    <div class="sh">
+      <span class="sh-title">Pourquoi SeriesTracker ?</span>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon"><i class="bi bi-bookmark-check-fill"></i></div>
+        <h4>Suivez votre progression</h4>
+        <p>Saison, épisode, statut — tout est enregistré. Ne perdez plus jamais votre avancement.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><i class="bi bi-star-fill"></i></div>
+        <h4>Notez et commentez</h4>
+        <p>Attribuez une note de 0 à 10 et laissez vos impressions personnelles sur chaque série.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><i class="bi bi-funnel-fill"></i></div>
+        <h4>Filtrez par genre</h4>
+        <p>Retrouvez instantanément vos séries par genre, plateforme, statut ou note.</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem">
+      <a href="{% url 'register' %}" class="btn btn-green btn-lg">Créer un compte gratuit</a>
+    </div>
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <strong style="color:var(--text2)">SeriesTracker</strong> &middot;
+    <a href="{% url 'landing' %}">Accueil</a> &middot;
+    <a href="{% url 'serie_list' %}">Catalogue</a>
+    {% if user.is_authenticated %} &middot; <a href="{% url 'home' %}">Ma Liste</a>{% endif %}
+    <br><span style="color:var(--border2)">&copy; 2026 SeriesTracker</span>
+  </div>
+</footer>
+</body>
+</html>

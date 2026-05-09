@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer — {{ serie.titre }}{% endblock %}
+{% block content %}
+<div style="max-width:440px;margin:3rem auto;text-align:center">
+  <div style="width:64px;height:64px;border-radius:50%;background:rgba(200,48,48,.15);border:1px solid rgba(200,48,48,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:1.5rem;color:var(--red)">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+  </div>
+  <h2 class="serif" style="font-size:1.5rem;color:var(--white);margin-bottom:.6rem">Supprimer cette série ?</h2>
+  <p style="color:var(--muted);font-size:.88rem;margin-bottom:.5rem">
+    Vous allez supprimer <strong style="color:var(--white)">{{ serie.titre }}</strong> ainsi que toutes les progressions associées.
+  </p>
+  <p style="color:var(--red);font-size:.8rem;margin-bottom:2rem">Cette action est irréversible.</p>
+  <div style="display:flex;gap:.75rem;justify-content:center">
+    <a href="{% url 'serie_list' %}" class="btn btn-ghost">Annuler</a>
+    <form method="post" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-red"><i class="bi bi-trash"></i> Supprimer définitivement</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

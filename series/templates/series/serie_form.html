@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }} — SeriesTracker{% endblock %}
+{% block content %}
+<div style="max-width:680px;margin:0 auto">
+  <a href="{% url 'serie_list' %}" style="font-size:.72rem;color:var(--muted);display:inline-flex;align-items:center;gap:.3rem;margin-bottom:1.2rem"><i class="bi bi-arrow-left"></i> Catalogue</a>
+  <div class="page-header"><h1 class="page-title">{{ titre }}</h1></div>
+  <div class="card" style="padding:1.8rem">
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div style="grid-column:1/-1">
+          <label class="field-label">Titre <span style="color:var(--red)">*</span></label>
+          {{ form.titre }}
+          {% if form.titre.errors %}<div style="font-size:.72rem;color:#e07070;margin-top:.3rem">{{ form.titre.errors.0 }}</div>{% endif %}
+        </div>
+        <div>
+          <label class="field-label">Titre original</label>
+          {{ form.titre_original }}
+        </div>
+        <div>
+          <label class="field-label">Année</label>
+          {{ form.annee }}
+        </div>
+        <div>
+          <label class="field-label">Saisons</label>
+          {{ form.nb_saisons }}
+          {% if form.nb_saisons.errors %}<div style="font-size:.72rem;color:#e07070;margin-top:.3rem">{{ form.nb_saisons.errors.0 }}</div>{% endif %}
+        </div>
+        <div>
+          <label class="field-label">Épisodes (total)</label>
+          {{ form.nb_episodes }}
+          {% if form.nb_episodes.errors %}<div style="font-size:.72rem;color:#e07070;margin-top:.3rem">{{ form.nb_episodes.errors.0 }}</div>{% endif %}
+        </div>
+        <div style="grid-column:1/-1">
+          <label class="field-label">URL de l'affiche</label>
+          {{ form.image_url }}
+          <div style="font-size:.68rem;color:var(--muted);margin-top:.25rem">Copiez l'URL d'une image depuis TMDB ou autre</div>
+        </div>
+        <div style="grid-column:1/-1">
+          <label class="field-label">Description</label>
+          {{ form.description }}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+        <div>
+          <label class="field-label">Genres</label>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:.6rem;max-height:150px;overflow-y:auto">
+            {% for cb in form.genres %}<div class="form-check" style="margin-bottom:.2rem">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Plateformes</label>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:.6rem;max-height:150px;overflow-y:auto">
+            {% for cb in form.plateformes %}<div class="form-check" style="margin-bottom:.2rem">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end">
+        <a href="{% url 'serie_list' %}" class="btn btn-ghost">Annuler</a>
+        <button type="submit" class="btn btn-green"><i class="bi bi-check-lg"></i> Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

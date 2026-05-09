@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Connexion — SeriesTracker{% endblock %}
+{% block content %}
+<div style="max-width:420px;margin:0 auto;padding-top:2rem">
+  <div style="text-align:center;margin-bottom:2rem">
+    <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--green);margin-bottom:.3rem"><i class="bi bi-film"></i> SeriesTracker</div>
+    <div style="font-size:.85rem;color:var(--muted)">Connectez-vous à votre compte</div>
+  </div>
+  <div class="card" style="padding:2rem">
+    <form method="post">
+      {% csrf_token %}
+      <div style="margin-bottom:1rem">
+        <label class="field-label">Identifiant</label>
+        <input type="text" name="username" class="form-control" placeholder="Votre identifiant" autofocus required>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <label class="field-label">Mot de passe</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      {% if form.errors %}
+      <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Identifiant ou mot de passe incorrect.</div>
+      {% endif %}
+      <button type="submit" class="btn btn-green" style="width:100%;justify-content:center">Se connecter</button>
+    </form>
+  </div>
+  <div style="text-align:center;margin-top:1.2rem;font-size:.82rem;color:var(--muted)">
+    Pas encore de compte ? <a href="{% url 'register' %}" style="color:var(--green)">S'inscrire gratuitement</a>
+  </div>
+</div>
+{% endblock %}

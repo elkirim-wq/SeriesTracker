@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ serie.titre }} — SeriesTracker{% endblock %}
+{% block content %}
+
+<div style="display:flex;gap:2rem;align-items:flex-start;flex-wrap:wrap">
+
+  <!-- AFFICHE -->
+  <div style="flex-shrink:0;width:180px">
+    {% if serie.image_url %}
+    <img src="{{ serie.image_url }}" alt="{{ serie.titre }}" style="width:100%;border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.6)">
+    {% else %}
+    <div style="width:100%;aspect-ratio:2/3;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--border2);font-size:3rem">
+      <i class="bi bi-camera-video"></i>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div style="margin-top:.9rem;display:flex;flex-direction:column;gap:.4rem">
+      {% if progression %}
+      <a href="{% url 'progression_edit' progression.pk %}" class="btn btn-ghost" style="justify-content:center">
+        <i class="bi bi-pencil"></i> Modifier
+      </a>
+      <form method="post" action="{% url 'progression_delete' progression.pk %}" onsubmit="return confirm('Retirer de ma liste ?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost" style="width:100%;justify-content:center;color:#e07070"><i class="bi bi-trash"></i> Retirer</button>
+      </form>
+      {% else %}
+      <a href="{% url 'progression_add' serie.pk %}" class="btn btn-green" style="justify-content:center"><i class="bi bi-plus-lg"></i> Ajouter à ma liste</a>
+      {% endif %}
+    </div>
+    {% if user.is_staff %}
+    <div style="margin-top:.4rem;display:flex;flex-direction:column;gap:.4rem">
+      <hr class="divider" style="margin:.5rem 0">
+      <a href="{% url 'serie_edit' serie.pk %}" class="btn btn-outline" style="justify-content:center;font-size:.72rem"><i class="bi bi-gear"></i> Modifier la fiche</a>
+      <a href="{% url 'serie_delete' serie.pk %}" class="btn btn-ghost" style="justify-content:center;font-size:.72rem;color:var(--red)"><i class="bi bi-trash"></i> Supprimer</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- INFOS -->
+  <div style="flex:1;min-width:260px">
+    <a href="{% url 'serie_list' %}" style="font-size:.72rem;color:var(--muted);display:inline-flex;align-items:center;gap:.3rem;margin-bottom:.8rem">
+      <i class="bi bi-arrow-left"></i> Catalogue
+    </a>
+    <h1 class="serif" style="font-size:2rem;color:var(--white);letter-spacing:-.04em;line-height:1.1;margin-bottom:.3rem">{{ serie.titre }}</h1>
+    {% if serie.titre_original and serie.titre_original != serie.titre %}
+    <div style="font-size:.85rem;color:var(--muted);font-style:italic;margin-bottom:.7rem">{{ serie.titre_original }}</div>
+    {% endif %}
+
+    <!-- META ROW -->
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem">
+      {% if serie.annee %}<span class="tag">{{ serie.annee }}</span>{% endif %}
+      <span class="tag"><i class="bi bi-collection"></i> {{ serie.nb_saisons }} saison{% if serie.nb_saisons > 1 %}s{% endif %}</span>
+      <span class="tag"><i class="bi bi-camera-video"></i> {{ serie.nb_episodes }} épisodes</span>
+      {% for g in serie.genres.all %}<span class="tag">{{ g.nom }}</span>{% endfor %}
+    </div>
+
+    <!-- PLATEFORMES -->
+    {% if serie.plateformes.all %}
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.1rem;align-items:center">
+      <span style="font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Sur :</span>
+      {% for p in serie.plateformes.all %}
+      <span style="background:var(--surface2);border:1px solid var(--border2);border-radius:4px;padding:.2rem .6rem;font-size:.72rem;color:var(--text2);font-weight:600">{{ p.nom }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- DESCRIPTION -->
+    {% if serie.description %}
+    <p style="font-size:.88rem;color:var(--text2);line-height:1.65;margin-bottom:1.3rem;border-left:2px solid var(--border2);padding-left:.9rem">{{ serie.description }}</p>
+    {% endif %}
+
+    <!-- MA PROGRESSION -->
+    {% if progression %}
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.2rem">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem">Ma progression</div>
+      <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
+        <span class="sb sb-{{ progression.statut }}">{{ progression.get_statut_display }}</span>
+        <span style="font-size:.8rem;color:var(--text2)">S{{ progression.saison_en_cours }}E{{ progression.episode_en_cours }}</span>
+        {% if progression.note %}
+        <span style="font-size:.8rem;color:var(--orange)">★ {{ progression.note|floatformat:1 }}/10</span>
+        {% endif %}
+      </div>
+      <div class="lb-prog"><div class="lb-prog-fill" style="width:{{ progression.pourcentage }}%"></div></div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:.3rem">{{ progression.pourcentage }}% terminé</div>
+      {% if progression.commentaire %}
+      <div style="font-size:.8rem;color:var(--text);margin-top:.75rem;font-style:italic;border-top:1px solid var(--border);padding-top:.75rem">
+        « {{ progression.commentaire }} »
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

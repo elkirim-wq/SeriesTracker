@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Progression — {{ serie.titre }}{% endblock %}
+{% block content %}
+<div style="max-width:520px;margin:0 auto">
+  <a href="{% url 'home' %}" style="font-size:.72rem;color:var(--muted);display:inline-flex;align-items:center;gap:.3rem;margin-bottom:1.2rem"><i class="bi bi-arrow-left"></i> Ma liste</a>
+
+  <!-- Serie header -->
+  <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border)">
+    {% if serie.image_url %}
+    <img src="{{ serie.image_url }}" alt="{{ serie.titre }}" style="width:52px;height:78px;border-radius:5px;object-fit:cover;flex-shrink:0">
+    {% else %}
+    <div style="width:52px;height:78px;border-radius:5px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--border2);flex-shrink:0"><i class="bi bi-camera-video"></i></div>
+    {% endif %}
+    <div>
+      <h2 class="serif" style="font-size:1.25rem;color:var(--white);letter-spacing:-.03em">{{ serie.titre }}</h2>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:.15rem">{{ serie.nb_saisons }} saison{% if serie.nb_saisons > 1 %}s{% endif %} · {{ serie.nb_episodes }} épisodes</div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1.8rem">
+    <form method="post">
+      {% csrf_token %}
+      <div style="margin-bottom:1rem">
+        <label class="field-label">Statut</label>
+        {{ form.statut }}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">
+        <div>
+          <label class="field-label">Saison en cours</label>
+          {{ form.saison_en_cours }}
+          {% if form.saison_en_cours.errors %}<div style="font-size:.72rem;color:#e07070;margin-top:.3rem">{{ form.saison_en_cours.errors.0 }}</div>{% endif %}
+        </div>
+        <div>
+          <label class="field-label">Épisode en cours</label>
+          {{ form.episode_en_cours }}
+          {% if form.episode_en_cours.errors %}<div style="font-size:.72rem;color:#e07070;margin-top:.3rem">{{ form.episode_en_cours.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <div style="margin-bottom:1rem">
+        <label class="field-label">Note (0 – 10)</label>
+        {{ form.note }}
+        <div id="stars-preview" style="margin-top:.5rem;font-size:1.2rem;color:var(--orange)"></div>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <label class="field-label">Commentaire</label>
+        {{ form.commentaire }}
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end">
+        <a href="{% url 'home' %}" class="btn btn-ghost">Annuler</a>
+        <button type="submit" class="btn btn-green"><i class="bi bi-check-lg"></i> Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const noteInput = document.querySelector('[name="note"]');
+const preview = document.getElementById('stars-preview');
+function updateStars(v) {
+  if (!v) { preview.innerHTML = ''; return; }
+  const n = parseFloat(v), s = n/2;
+  let h = '';
+  for (let i=1;i<=5;i++) {
+    if (s>=i) h+='<i class="bi bi-star-fill"></i>';
+    else if (s>=i-.5) h+='<i class="bi bi-star-half"></i>';
+    else h+=`<i class="bi bi-star" style="color:var(--border2)"></i>`;
+  }
+  preview.innerHTML = h + `<span style="font-size:.8rem;color:var(--muted);margin-left:.5rem">${n}/10</span>`;
+}
+if (noteInput) { noteInput.addEventListener('input', ()=>updateStars(noteInput.value)); updateStars(noteInput.value); }
+</script>
+{% endblock %}

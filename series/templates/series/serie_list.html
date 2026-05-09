@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Catalogue — SeriesTracker{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+    <div>
+      <h1 class="page-title">Catalogue</h1>
+      <p class="page-subtitle">{{ series|length }} série{% if series|length > 1 %}s{% endif %}</p>
+    </div>
+    {% if user.is_staff %}
+    <a href="{% url 'serie_add' %}" class="btn btn-green"><i class="bi bi-plus-lg"></i> Ajouter une série</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- FILTERS -->
+<form method="get" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.75rem;align-items:flex-end">
+  <div style="flex:1;min-width:180px">
+    <label class="field-label">Recherche</label>
+    <input type="text" name="q" value="{{ q }}" placeholder="Titre de la série…" class="form-control">
+  </div>
+  <div style="min-width:150px">
+    <label class="field-label">Genre</label>
+    <select name="genre" class="form-select">
+      <option value="">Tous les genres</option>
+      {% for g in genres %}<option value="{{ g.pk }}" {% if request.GET.genre == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  <div style="min-width:150px">
+    <label class="field-label">Plateforme</label>
+    <select name="plateforme" class="form-select">
+      <option value="">Toutes</option>
+      {% for p in plateformes %}<option value="{{ p.pk }}" {% if request.GET.plateforme == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-green"><i class="bi bi-funnel"></i> Filtrer</button>
+  {% if q or request.GET.genre or request.GET.plateforme %}
+  <a href="{% url 'serie_list' %}" class="btn btn-ghost">Réinitialiser</a>
+  {% endif %}
+</form>
+
+<!-- GRID -->
+{% if series %}
+<div class="poster-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
+  {% for serie in series %}
+  <a href="{% url 'serie_detail' serie.pk %}" class="poster">
+    {% if serie.image_url %}
+      <img src="{{ serie.image_url }}" alt="{{ serie.titre }}" loading="lazy">
+    {% else %}
+      <div class="poster-blank"><i class="bi bi-camera-video"></i><span>{{ serie.titre }}</span></div>
+    {% endif %}
+    {% if serie.pk in user_series_ids %}
+    <span class="poster-badge pb-termine" style="background:var(--blue);color:#000" title="Dans ma liste">
+      <i class="bi bi-bookmark-fill"></i>
+    </span>
+    {% endif %}
+    <div class="poster-overlay">
+      <div class="po-title">{{ serie.titre }}</div>
+      <div class="po-meta">
+        {{ serie.nb_saisons }}S · {{ serie.nb_episodes }}ép
+        {% if serie.annee %} · {{ serie.annee }}{% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:4rem;color:var(--muted)">
+  <i class="bi bi-search" style="font-size:2.5rem;opacity:.25;display:block;margin-bottom:.75rem"></i>
+  Aucune série trouvée.
+  {% if user.is_staff %}<br><a href="{% url 'serie_add' %}" class="btn btn-green" style="margin-top:1rem">+ Ajouter la première</a>{% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

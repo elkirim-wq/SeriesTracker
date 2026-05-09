@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Inscription — SeriesTracker{% endblock %}
+{% block content %}
+<div style="max-width:440px;margin:0 auto;padding-top:2rem">
+  <div style="text-align:center;margin-bottom:2rem">
+    <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--green);margin-bottom:.3rem"><i class="bi bi-film"></i> SeriesTracker</div>
+    <div style="font-size:.85rem;color:var(--muted)">Créez votre compte gratuit</div>
+  </div>
+  <div class="card" style="padding:2rem">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div style="margin-bottom:1rem">
+        <label class="field-label">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div style="font-size:.72rem;color:#e07070;margin-top:.3rem">{{ field.errors.0 }}</div>{% endif %}
+        {% if field.help_text %}<div style="font-size:.7rem;color:var(--muted);margin-top:.2rem">{{ field.help_text }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-green" style="width:100%;justify-content:center;margin-top:.5rem">Créer mon compte</button>
+    </form>
+  </div>
+  <div style="text-align:center;margin-top:1.2rem;font-size:.82rem;color:var(--muted)">
+    Déjà un compte ? <a href="{% url 'login' %}" style="color:var(--green)">Se connecter</a>
+  </div>
+</div>
+{% endblock %}
